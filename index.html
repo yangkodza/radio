@@ -4,11 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Radio Party - วิทยุออนไลน์สุดน่ารัก</title>
-    <!-- ลิงก์ฟอนต์ Google Fonts และ FontAwesome สำหรับไอคอน -->
     <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- แท็กเพื่อรองรับการเป็น Progressive Web App (PWA) สำหรับปุ่มติดตั้ง -->
     <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Radio%20Party%22,%22short_name%22:%22RadioParty%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23fff5f5%22,%22theme_color%22:%22%23ff7b93%22}">
 
     <style>
@@ -82,7 +80,7 @@
             cursor: pointer;
             font-weight: bold;
             box-shadow: 2px 2px 0px var(--text-main);
-            display: none; /* จะแสดงเมื่อเบราว์เซอร์รองรับ */
+            display: none; 
         }
         #btn-install:active {
             transform: translate(2px, 2px);
@@ -236,13 +234,11 @@
 <body>
 
 <div class="container">
-    <!-- Header -->
     <div class="header">
         <h1><i class="fa-solid fa-radio"></i> Radio Party!</h1>
         <button id="btn-install"><i class="fa-solid fa-download"></i> ติดตั้งแอพ</button>
     </div>
 
-    <!-- จอเครื่องเล่น -->
     <div class="now-playing" id="player-zone">
         <div class="wave-animation" id="wave-container">
             <div class="wave-bar"></div>
@@ -260,33 +256,30 @@
         </div>
     </div>
 
-    <!-- รายการสถานี -->
     <div class="station-list" id="station-list-container">
-        <!-- รายการสถานีจะถูกสร้างผ่าน JavaScript ด้านล่าง -->
-    </div>
+        </div>
 </div>
 
-<!-- Audio Player Element -->
 <audio id="audio-element" preload="none"></audio>
 
 <script>
-    // 1. ฐานข้อมูลสถานีวิทยุ 10 สถานี (ดึงลิงก์สตรีมมิ่งยอดนิยม)
+    // อัปเดตลิงก์สถานีวิทยุชุดใหม่ (HTTPS + ปลอดภัยสำหรับ GitHub Pages) เรียบร้อยแล้ว!
     const stations = [
         // --- เพลงสากลยุค 90 (2 สถานี) ---
-        { id: 1, name: "Eazy FM 102.5", genre: "🎵 เพลงสากล 90s - Current", url: "https://bkkstream.atimeonline.com/eazy" },
-        { id: 2, name: "90s International Hits", genre: "🎵 เพลงสากลยุค 90-2000s", url: "https://stream.zeno.fm/f8vyb65v468uv" },
+        { id: 1, name: "Eazy FM (Inter Hits)", genre: "🎵 เพลงสากล 90s - Current", url: "https://bkkstream.atimeonline.com/eazy" },
+        { id: 2, name: "90s International Radio", genre: "🎵 เพลงสากลยุค 90-2000s", url: "https://stream.zeno.fm/f8vyb65v468uv" },
         
         // --- เพลงสตริงวัยรุ่นยุค 90 (3 สถานี) ---
-        { id: 3, name: "Green Wave 106.5", genre: "🎸 สตริงวัยรุ่น 90s - ล้านตลับ", url: "https://onlineradio.atimeonline.com/greenwave" },
-        { id: 4, name: "90s Flashback Radio", genre: "🎸 รวมฮิตสตริงเก่าเรโทร", url: "https://stream.zeno.fm/5crgqg6z9wzuv" },
-        { id: 5, name: "Y2K & 90s Thai Hits", genre: "🎸 ป๊อปสตริงวัยรุ่นยุคทอง", url: "https://stream.zeno.fm/5w97e2p6m9wzuv" },
+        { id: 3, name: "Green Wave 106.5 (Backup)", genre: "🎸 สตริงวัยรุ่น 90s - ล้านตลับ", url: "https://stream.zeno.fm/057v6m3b8m9uv" },
+        { id: 4, name: "90s Thai Flashback", genre: "🎸 รวมฮิตสตริงเก่าเรโทร", url: "https://stream.zeno.fm/5crgqg6z9wzuv" },
+        { id: 5, name: "Y2K & 90s Teen Hits", genre: "🎸 ป๊อปสตริงวัยรุ่นยุคทอง", url: "https://stream.zeno.fm/5w97e2p6m9wzuv" },
         
         // --- คลื่นฮิตยอดนิยม (5 สถานี) ---
-        { id: 6, name: "COOL Fahrenheit 93", genre: "🔥 คลื่นฮิตอันดับ 1 มหาชน", url: "https://coolism.online-radiostation.com/coolfahrenheit" },
-        { id: 7, name: "Chill Online", info: "ฟังเพลงชิลล์สบายๆ", genre: "🔥 เพลงฟังฟินๆ ตลอดวัน", url: "https://onlineradio.atimeonline.com/chill" },
-        { id: 8, name: "HITZ 955", genre: "🔥 คลื่นเพลงฮิตวัยรุ่นล่าสุด", url: "https://bkkstream.atimeonline.com/hitz" },
-        { id: 9, name: "Flex 104.5", genre: "🔥 คลื่นเพลงฮิตอินเทรนด์", url: "https://01.icecast.flexconnect.co.th/flex1045.mp3" },
-        { id: 10, name: "Mellow POP", genre: "🔥 เพลงป๊อปน่ารัก สดใส T-POP", url: "https://mellowpop.online-radiostation.com/mellowpop" }
+        { id: 6, name: "COOL Fahrenheit 93 (Alt)", genre: "🔥 คลื่นฮิตอันดับ 1 มหาชน", url: "https://stream.zeno.fm/aef6b6stb0hvv" },
+        { id: 7, name: "Chill Online (Backup)", genre: "🔥 เพลงฟังฟินๆ ตลอดวัน", url: "https://stream.zeno.fm/9sn0z66b8m9uv" },
+        { id: 8, name: "HITZ 955 (Inter/Thai)", genre: "🔥 คลื่นเพลงฮิตวัยรุ่นล่าสุด", url: "https://bkkstream.atimeonline.com/hitz" },
+        { id: 9, name: "Flex 104.5 (Official)", genre: "🔥 คลื่นเพลงฮิตอินเทรนด์", url: "https://01.icecast.flexconnect.co.th/flex1045.mp3" },
+        { id: 10, name: "Mellow POP (Backup)", genre: "🔥 เพลงป๊อปน่ารัก สดใส T-POP", url: "https://stream.zeno.fm/87h66faw1g8uv" }
     ];
 
     const audio = document.getElementById('audio-element');
@@ -299,7 +292,7 @@
     let currentStationIndex = -1;
     let isPlaying = false;
 
-    // 2. เรนเดอร์สร้างปุ่มสถานีลงบนหน้าจอ
+    // เรนเดอร์สร้างปุ่มสถานีลงบนหน้าจอ
     const listContainer = document.getElementById('station-list-container');
     stations.forEach((station, index) => {
         const item = document.createElement('div');
@@ -316,9 +309,8 @@
         listContainer.appendChild(item);
     });
 
-    // 3. ฟังก์ชันเลือกสถานี
+    // ฟังก์ชันเลือกสถานี
     function selectStation(index) {
-        // ลบสถานะ Active เดิมออก
         if(currentStationIndex !== -1) {
             document.getElementById(`station-${currentStationIndex}`).classList.remove('active');
         }
@@ -331,16 +323,14 @@
         currentGenreText.innerText = station.genre;
         
         audio.src = station.url;
-        audio.load();
-        
         startPlayback();
     }
 
-    // 4. ฟังก์ชันเริ่มเล่นเพลง (โหลดสดใหม่ ไม่ดีเลย์)
+    // ฟังก์ชันเริ่มเล่นเพลง
     function startPlayback() {
         if(currentStationIndex === -1) return;
         
-        audio.load(); // สั่งโหลดสตรีมสด ณ วินาทีนั้นเสมอ เพื่อป้องกันเสียงดีเลย์
+        audio.load(); 
         audio.play().then(() => {
             isPlaying = true;
             waveContainer.classList.add('playing');
@@ -351,10 +341,10 @@
         });
     }
 
-    // 5. ปุ่มเล่น/หยุด ทั่วไป
+    // ปุ่มเล่น/หยุด ทั่วไป
     function togglePlay() {
         if(currentStationIndex === -1) {
-            selectStation(0); // ถ้ายังไม่ได้เลือก ให้เริ่มคลื่นแรกเลย
+            selectStation(0); 
             return;
         }
         
@@ -368,7 +358,7 @@
         }
     }
 
-    // 6. 📞 ปุ่มไม้ตาย: "ติดต่อลูกค้า (หยุดเสียงทันที)"
+    // ปุ่มติดต่อลูกค้า (หยุดเสียงทันที)
     function muteForCustomer() {
         audio.pause();
         isPlaying = false;
@@ -380,17 +370,13 @@
         btnMute.disabled = true;
     }
 
-    // ==========================================
-    // 7. ระบบปุ่มติดตั้งแอพพลิเคชั่น (PWA Installation)
-    // ==========================================
+    // ระบบปุ่มติดตั้งแอพพลิเคชั่น (PWA)
     let deferredPrompt;
     const btnInstall = document.getElementById('btn-install');
 
     window.addEventListener('beforeinstallprompt', (e) => {
-        // ป้องกันไม่ให้เบราว์เซอร์เปิดหน้าต่างติดตั้งอัตโนมัติ
         e.preventDefault();
         deferredPrompt = e;
-        // แสดงปุ่มติดตั้งที่ซ่อนไว้ขึ้นมา
         btnInstall.style.display = 'block';
     });
 
@@ -398,9 +384,6 @@
         if (deferredPrompt) {
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                console.log('User accepted the install prompt');
-            }
             deferredPrompt = null;
             btnInstall.style.display = 'none';
         } else {
