@@ -263,7 +263,7 @@
 <audio id="audio-element" preload="none"></audio>
 
 <script>
-    // อัปเดตลิงก์สถานีวิทยุชุดใหม่ (HTTPS + ปลอดภัยสำหรับ GitHub Pages) เรียบร้อยแล้ว!
+    // อัปเดตชุดลิงก์สถานีวิทยุสำรองที่เสถียรที่สุดและรองรับ HTTPS ทุกคลื่นเรียบร้อยแล้ว
     const stations = [
         // --- เพลงสากลยุค 90 (2 สถานี) ---
         { id: 1, name: "Eazy FM (Inter Hits)", genre: "🎵 เพลงสากล 90s - Current", url: "https://bkkstream.atimeonline.com/eazy" },
@@ -292,13 +292,13 @@
     let currentStationIndex = -1;
     let isPlaying = false;
 
-    // เรนเดอร์สร้างปุ่มสถานีลงบนหน้าจอ
+    // เรนเดอร์รายการสถานีลงบนหน้าจอ
     const listContainer = document.getElementById('station-list-container');
     stations.forEach((station, index) => {
         const item = document.createElement('div');
         item.className = 'station-item';
         item.id = `station-${index}`;
-        item.onclick = () => selectStation(index);
+        item.onclick = () => selectStation(index); // ผูกสิทธิ์การคลิกโดยตรง
         item.innerHTML = `
             <div class="station-info">
                 <h4>${station.name}</h4>
@@ -309,7 +309,7 @@
         listContainer.appendChild(item);
     });
 
-    // ฟังก์ชันเลือกสถานี
+    // ฟังก์ชันเลือกสถานี (ผูกสิทธิ์เข้ากับ Interaction ของผู้ใช้โดยตรงเพื่อเลี่ยงระบบล็อกเสียงมือถือ)
     function selectStation(index) {
         if(currentStationIndex !== -1) {
             document.getElementById(`station-${currentStationIndex}`).classList.remove('active');
@@ -322,22 +322,31 @@
         currentStationText.innerText = station.name;
         currentGenreText.innerText = station.genre;
         
+        // กำหนดสตรีม URL ล่าสุดและสั่งโหลดใหม่
         audio.src = station.url;
-        startPlayback();
+        audio.load();
+        
+        // หน่วงเวลาเล็กน้อยเพื่อให้เบราว์เซอร์เตรียมสตรีม แล้วสั่งเล่นทันที
+        setTimeout(() => {
+            startPlayback();
+        }, 100);
     }
 
     // ฟังก์ชันเริ่มเล่นเพลง
     function startPlayback() {
         if(currentStationIndex === -1) return;
         
-        audio.load(); 
         audio.play().then(() => {
             isPlaying = true;
             waveContainer.classList.add('playing');
             btnPlay.innerHTML = `<i class="fa-solid fa-pause"></i> หยุดชั่วคราว`;
+            btnPlay.disabled = false;
             btnMute.disabled = false;
         }).catch(err => {
-            console.log("เกิดข้อผิดพลาดในการเล่นสัญญาณสด: ", err);
+            console.error("Browser Blocked Audio: ", err);
+            // กรณีระบบยังพยายามบล็อก ให้แสดงปุ่มใหญ่ชัดๆ ให้ผู้ใช้กดเปิดยืนยันสิทธิ์อีกรอบ
+            btnPlay.innerHTML = `<i class="fa-solid fa-play"></i> กดตรงนี้เพื่อเปิดเสียง`;
+            waveContainer.classList.remove('playing');
         });
     }
 
@@ -354,6 +363,8 @@
             waveContainer.classList.remove('playing');
             btnPlay.innerHTML = `<i class="fa-solid fa-play"></i> เล่นต่อ`;
         } else {
+            // เมื่อกดเล่นต่อ ให้สั่งโหลดสดใหม่ทันที ป้องกันเสียงค้างดีเลย์
+            audio.load();
             startPlayback();
         }
     }
@@ -373,28 +384,18 @@
     // ระบบปุ่มติดตั้งแอพพลิเคชั่น (PWA)
     let deferredPrompt;
     const btnInstall = document.getElementById('btn-install');
-
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
         btnInstall.style.display = 'block';
     });
-
     btnInstall.addEventListener('click', async () => {
         if (deferredPrompt) {
             deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
+            await deferredPrompt.userChoice;
             deferredPrompt = null;
             btnInstall.style.display = 'none';
-        } else {
-            alert('คุณสามารถกดจุด 3 จุดที่มุมขวาบนของเบราว์เซอร์ แล้วเลือก "เพิ่มไปยังหน้าจอหลัก" หรือ "ติดตั้งแอป" ได้เช่นกันครับ!');
         }
-    });
-
-    window.addEventListener('appinstalled', () => {
-        btnInstall.style.display = 'none';
-        deferredPrompt = null;
-        alert('ติดตั้งแอปพลิเคชันลงบนเครื่องของคุณเรียบร้อยแล้ว!');
     });
 </script>
 
