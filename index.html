@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Party - วิทยุออนไลน์สุดน่ารัก</title>
+    <!-- ลิงก์ฟอนต์ Google Fonts และ FontAwesome สำหรับไอคอน -->
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- แท็กเพื่อรองรับการเป็น Progressive Web App (PWA) สำหรับปุ่มติดตั้ง -->
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Radio%20Party%22,%22short_name%22:%22RadioParty%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23fff5f5%22,%22theme_color%22:%22%23ff7b93%22}">
+
+    <style>
+        :root {
+            --primary: #ff7b93;
+            --primary-light: #ffb3c1;
+            --secondary: #7bd5f5;
+            --bg-color: #fff5f5;
+            --text-main: #4a4a4a;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Mitr', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#ffb3c1 0.5px, transparent 0.5px), radial-gradient(#ffb3c1 0.5px, var(--bg-color) 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border: 4px solid var(--text-main);
+            border-radius: 30px;
+            box-shadow: 8px 8px 0px var(--text-main);
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ส่วนหัวแอป */
+        .header {
+            background-color: var(--primary);
+            padding: 20px;
+            color: white;
+            text-align: center;
+            border-bottom: 4px solid var(--text-main);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            text-shadow: 2px 2px 0px var(--text-main);
+        }
+
+        /* ปุ่มติดตั้งแอป */
+        #btn-install {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--text-main);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px var(--text-main);
+            display: none; /* จะแสดงเมื่อเบราว์เซอร์รองรับ */
+        }
+        #btn-install:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px var(--text-main);
+        }
+
+        /* หน้าจอกำลังเล่น */
+        .now-playing {
+            padding: 25px;
+            text-align: center;
+            background: #fffdf6;
+            border-bottom: 4px solid var(--text-main);
+        }
+
+        .wave-animation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            height: 40px;
+            margin-bottom: 15px;
+        }
+
+        .wave-bar {
+            width: 6px;
+            height: 10px;
+            background-color: var(--primary);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        /* อนิเมชั่นเต้นตามเพลง */
+        .playing .wave-bar {
+            animation: bounce 0.6s infinite alternate;
+        }
+        .playing .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .playing .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .playing .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .playing .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            from { height: 10px; }
+            to { height: 40px; }
+        }
+
+        .station-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .station-genre {
+            font-size: 0.9rem;
+            color: #888;
+            background: #f0f0f0;
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ปุ่มควบคุมหลัก */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 3px solid var(--text-main);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-mute {
+            background-color: #ff5c5c;
+            color: white;
+            box-shadow: 4px 4px 0px var(--text-main);
+        }
+
+        .btn-play {
+            background-color: #a8ffb2;
+            color: var(--text-main);
+            box-shadow: 4px 4px 0px var(--text-main);
+        }
+
+        .btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px var(--text-main);
+        }
+
+        .btn:disabled {
+            background-color: #e0e0e0;
+            color: #aaa;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* รายชื่อสถานี */
+        .station-list {
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .station-item {
+            background: white;
+            border: 3px solid var(--text-main);
+            border-radius: 15px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .station-item:hover {
+            transform: translateY(-2px);
+            background-color: #fff0f2;
+        }
+
+        .station-item.active {
+            background-color: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .station-info h4 {
+            font-size: 1rem;
+        }
+
+        .station-info p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .play-icon {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fa-solid fa-radio"></i> Radio Party!</h1>
+        <button id="btn-install"><i class="fa-solid fa-download"></i> ติดตั้งแอพ</button>
+    </div>
+
+    <!-- จอเครื่องเล่น -->
+    <div class="now-playing" id="player-zone">
+        <div class="wave-animation" id="wave-container">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+        </div>
+        <div class="station-title" id="current-station">เลือกสถานีที่ต้องการฟัง</div>
+        <div class="station-genre" id="current-genre">หมวดหมู่เพลง</div>
+        
+        <div class="controls">
+            <button class="btn btn-play" id="btn-play" onclick="togglePlay()"><i class="fa-solid fa-play"></i> เล่น</button>
+            <button class="btn btn-mute" id="btn-mute" onclick="muteForCustomer()" disabled><i class="fa-solid fa-phone-slash"></i> ติดต่อลูกค้า (หยุดเสียง)</button>
+        </div>
+    </div>
+
+    <!-- รายการสถานี -->
+    <div class="station-list" id="station-list-container">
+        <!-- รายการสถานีจะถูกสร้างผ่าน JavaScript ด้านล่าง -->
+    </div>
+</div>
+
+<!-- Audio Player Element -->
+<audio id="audio-element" preload="none"></audio>
+
+<script>
+    // 1. ฐานข้อมูลสถานีวิทยุ 10 สถานี (ดึงลิงก์สตรีมมิ่งยอดนิยม)
+    const stations = [
+        // --- เพลงสากลยุค 90 (2 สถานี) ---
+        { id: 1, name: "Eazy FM 102.5", genre: "🎵 เพลงสากล 90s - Current", url: "https://bkkstream.atimeonline.com/eazy" },
+        { id: 2, name: "90s International Hits", genre: "🎵 เพลงสากลยุค 90-2000s", url: "https://stream.zeno.fm/f8vyb65v468uv" },
+        
+        // --- เพลงสตริงวัยรุ่นยุค 90 (3 สถานี) ---
+        { id: 3, name: "Green Wave 106.5", genre: "🎸 สตริงวัยรุ่น 90s - ล้านตลับ", url: "https://onlineradio.atimeonline.com/greenwave" },
+        { id: 4, name: "90s Flashback Radio", genre: "🎸 รวมฮิตสตริงเก่าเรโทร", url: "https://stream.zeno.fm/5crgqg6z9wzuv" },
+        { id: 5, name: "Y2K & 90s Thai Hits", genre: "🎸 ป๊อปสตริงวัยรุ่นยุคทอง", url: "https://stream.zeno.fm/5w97e2p6m9wzuv" },
+        
+        // --- คลื่นฮิตยอดนิยม (5 สถานี) ---
+        { id: 6, name: "COOL Fahrenheit 93", genre: "🔥 คลื่นฮิตอันดับ 1 มหาชน", url: "https://coolism.online-radiostation.com/coolfahrenheit" },
+        { id: 7, name: "Chill Online", info: "ฟังเพลงชิลล์สบายๆ", genre: "🔥 เพลงฟังฟินๆ ตลอดวัน", url: "https://onlineradio.atimeonline.com/chill" },
+        { id: 8, name: "HITZ 955", genre: "🔥 คลื่นเพลงฮิตวัยรุ่นล่าสุด", url: "https://bkkstream.atimeonline.com/hitz" },
+        { id: 9, name: "Flex 104.5", genre: "🔥 คลื่นเพลงฮิตอินเทรนด์", url: "https://01.icecast.flexconnect.co.th/flex1045.mp3" },
+        { id: 10, name: "Mellow POP", genre: "🔥 เพลงป๊อปน่ารัก สดใส T-POP", url: "https://mellowpop.online-radiostation.com/mellowpop" }
+    ];
+
+    const audio = document.getElementById('audio-element');
+    const btnPlay = document.getElementById('btn-play');
+    const btnMute = document.getElementById('btn-mute');
+    const currentStationText = document.getElementById('current-station');
+    const currentGenreText = document.getElementById('current-genre');
+    const waveContainer = document.getElementById('wave-container');
+    
+    let currentStationIndex = -1;
+    let isPlaying = false;
+
+    // 2. เรนเดอร์สร้างปุ่มสถานีลงบนหน้าจอ
+    const listContainer = document.getElementById('station-list-container');
+    stations.forEach((station, index) => {
+        const item = document.createElement('div');
+        item.className = 'station-item';
+        item.id = `station-${index}`;
+        item.onclick = () => selectStation(index);
+        item.innerHTML = `
+            <div class="station-info">
+                <h4>${station.name}</h4>
+                <p>${station.genre}</p>
+            </div>
+            <div class="play-icon"><i class="fa-solid fa-circle-play"></i></div>
+        `;
+        listContainer.appendChild(item);
+    });
+
+    // 3. ฟังก์ชันเลือกสถานี
+    function selectStation(index) {
+        // ลบสถานะ Active เดิมออก
+        if(currentStationIndex !== -1) {
+            document.getElementById(`station-${currentStationIndex}`).classList.remove('active');
+        }
+        
+        currentStationIndex = index;
+        const station = stations[index];
+        
+        document.getElementById(`station-${index}`).classList.add('active');
+        currentStationText.innerText = station.name;
+        currentGenreText.innerText = station.genre;
+        
+        audio.src = station.url;
+        audio.load();
+        
+        startPlayback();
+    }
+
+    // 4. ฟังก์ชันเริ่มเล่นเพลง (โหลดสดใหม่ ไม่ดีเลย์)
+    function startPlayback() {
+        if(currentStationIndex === -1) return;
+        
+        audio.load(); // สั่งโหลดสตรีมสด ณ วินาทีนั้นเสมอ เพื่อป้องกันเสียงดีเลย์
+        audio.play().then(() => {
+            isPlaying = true;
+            waveContainer.classList.add('playing');
+            btnPlay.innerHTML = `<i class="fa-solid fa-pause"></i> หยุดชั่วคราว`;
+            btnMute.disabled = false;
+        }).catch(err => {
+            console.log("เกิดข้อผิดพลาดในการเล่นสัญญาณสด: ", err);
+        });
+    }
+
+    // 5. ปุ่มเล่น/หยุด ทั่วไป
+    function togglePlay() {
+        if(currentStationIndex === -1) {
+            selectStation(0); // ถ้ายังไม่ได้เลือก ให้เริ่มคลื่นแรกเลย
+            return;
+        }
+        
+        if (isPlaying) {
+            audio.pause();
+            isPlaying = false;
+            waveContainer.classList.remove('playing');
+            btnPlay.innerHTML = `<i class="fa-solid fa-play"></i> เล่นต่อ`;
+        } else {
+            startPlayback();
+        }
+    }
+
+    // 6. 📞 ปุ่มไม้ตาย: "ติดต่อลูกค้า (หยุดเสียงทันที)"
+    function muteForCustomer() {
+        audio.pause();
+        isPlaying = false;
+        waveContainer.classList.remove('playing');
+        
+        currentStationText.innerText = "🔇 หยุดเสียงเพื่อคุยสายลูกค้า";
+        btnPlay.innerHTML = `<i class="fa-solid fa-play"></i> เล่นวิทยุต่อนะ`;
+        btnPlay.disabled = false;
+        btnMute.disabled = true;
+    }
+
+    // ==========================================
+    // 7. ระบบปุ่มติดตั้งแอพพลิเคชั่น (PWA Installation)
+    // ==========================================
+    let deferredPrompt;
+    const btnInstall = document.getElementById('btn-install');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        // ป้องกันไม่ให้เบราว์เซอร์เปิดหน้าต่างติดตั้งอัตโนมัติ
+        e.preventDefault();
+        deferredPrompt = e;
+        // แสดงปุ่มติดตั้งที่ซ่อนไว้ขึ้นมา
+        btnInstall.style.display = 'block';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                console.log('User accepted the install prompt');
+            }
+            deferredPrompt = null;
+            btnInstall.style.display = 'none';
+        } else {
+            alert('คุณสามารถกดจุด 3 จุดที่มุมขวาบนของเบราว์เซอร์ แล้วเลือก "เพิ่มไปยังหน้าจอหลัก" หรือ "ติดตั้งแอป" ได้เช่นกันครับ!');
+        }
+    });
+
+    window.addEventListener('appinstalled', () => {
+        btnInstall.style.display = 'none';
+        deferredPrompt = null;
+        alert('ติดตั้งแอปพลิเคชันลงบนเครื่องของคุณเรียบร้อยแล้ว!');
+    });
+</script>
+
+</body>
+</html>
